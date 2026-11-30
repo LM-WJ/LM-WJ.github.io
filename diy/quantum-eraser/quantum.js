@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const {$,set,on,num,pressed}=Lab;
-  const bins=64,limit=20000,events=[];
+  const bins=64,limit=10000,events=[];
   const speed = $('emission-speed');
   const tickMs = 100;
   let filter='all';
@@ -50,12 +50,14 @@
     $('event-screen').innerHTML='<title>最近的落点，筛选不会移动已有记录</title>'+selected.slice(-180).map(e=>`<circle cx="${42+(e.x+1)*300}" cy="${8+(e.id*37)%48}" r="2" fill="var(--accent)" opacity=".7"/>`).join('');
     set('total-count',num(events.length));set('selected-count',num(selected.length));set('selected-share',events.length?(selected.length/events.length*100).toFixed(1)+'%':'—');
     const titles={all:'全部信号事件',D1:'D1 关联子样本',D2:'D2 关联子样本',D3:'D3 关联子样本',D4:'D4 关联子样本',D12:'D1 + D2 的合并样本'};set('view-title',titles[filter]);set('view-note',filter==='all'?'未筛选':'按伙伴探测结果筛选');
-    const messages={all:'所有探测分组叠加后，互补干涉项抵消，只剩平滑包络。',D1:'D1 的关联分布出现条纹。切换到 D2，会看到峰谷交换位置。',D2:'D2 的条纹与 D1 相位相反。两者合并后，干涉项抵消。',D3:'D3 分组可区分路径，理论分布中没有干涉项。',D4:'D4 分组可区分路径，理论分布中没有干涉项。',D12:'D1 与 D2 的干涉项互补：E(x)(1+c) + E(x)(1−c) = 2E(x)。'};set('interpretation',selected.length?messages[filter]:'目前没有该分组的事件。点击“+ 1,000 对”开始记录。');
+    const messages={all:'所有探测分组叠加后，互补干涉项抵消，只剩平滑包络。',D1:'D1 的关联分布出现条纹。切换到 D2，会看到峰谷交换位置。',D2:'D2 的条纹与 D1 相位相反。两者合并后，干涉项抵消。',D3:'D3 分组可区分路径，理论分布中没有干涉项。',D4:'D4 分组可区分路径，理论分布中没有干涉项。',D12:'D1 与 D2 的干涉项互补：E(x)(1+c) + E(x)(1−c) = 2E(x)。'};
+    const emptyMessage = playing ? '正在等待该分组的事件。' : '目前没有该分组的事件。点击“+ 1,000 对”开始记录。';
+    set('interpretation', selected.length ? messages[filter] : emptyMessage);
     const atLimit = events.length >= limit;
     $('add').disabled = atLimit;
     $('play').disabled = atLimit;
-    const status = atLimit ? '已记录 20,000 对，清空后可重新开始。'
-      : playing ? '正在积累事件；可以随时切换分组或暂停。' : '每次实验最多记录 20,000 对。';
+    const status = atLimit ? '已记录 10,000 对，清空后可重新开始。'
+      : playing ? '正在积累事件；可以随时切换分组或暂停。' : '每次实验最多记录 10,000 对。';
     if (status !== lastStatus) {
       set('run-status', status);
       lastStatus = status;
@@ -77,5 +79,5 @@
   window.addEventListener('pagehide', suspendEmission);
   window.addEventListener('pageshow', syncEmission);
   setPlaying(true);
-  generate(2000);
+  render();
 })();

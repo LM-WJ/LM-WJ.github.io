@@ -10,7 +10,13 @@
     --page-content-max-width: 1080px;
     position: relative;
     isolation: isolate;
+    flex: 1 0 auto;
+    align-items: center;
     padding-top: 0;
+}
+
+.landing-page .page-main-content-middle .main-content {
+    height: auto;
 }
 
 .landing-page .page-main-content-middle::before {
@@ -37,7 +43,7 @@ html[data-theme="dark"] .landing-page .page-main-content-middle::before {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.76fr);
     align-items: center;
     gap: clamp(16px, 4vw, 52px);
-    padding-block: clamp(38px, 6.7vw, 88px) clamp(8px, 1.3vw, 22px);
+    padding-block: clamp(16px, 3vw, 40px);
     font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
@@ -132,6 +138,7 @@ html[data-theme="dark"] .landing {
     justify-self: center;
     width: min(100%, 400px);
     height: auto;
+    transform: rotate(180deg);
     /* Blend the outer pixels of the original artwork into the page. */
     mask-image: radial-gradient(ellipse closest-side, #000 86%, transparent);
 }
@@ -158,6 +165,7 @@ html[data-theme="dark"] .landing-mark {
         grid-template-columns: minmax(0, 1fr);
         gap: 0;
         padding-block: 4px 24px;
+        text-align: center;
     }
 
     .landing h1 {
@@ -172,6 +180,11 @@ html[data-theme="dark"] .landing-mark {
     .landing-mark {
         grid-row: 1;
         width: min(74%, 236px);
+    }
+
+    .landing-intro,
+    .landing-shortcuts {
+        margin-inline: auto;
     }
 
     .landing-intro br {

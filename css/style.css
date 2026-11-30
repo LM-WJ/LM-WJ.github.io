@@ -3116,16 +3116,6 @@ figure.highlight .shrink-line:hover::before {
     display: flex !important;
   }
 }
-.side-tools-container .tools-item.rss a {
-  width: 100%;
-  height: 100%;
-  border-radius: 0.2rem;
-}
-.side-tools-container .tools-item.rss a:hover {
-  color: var(--background-color-1);
-  background: var(--primary-color);
-  box-shadow: 0.2rem 0.2rem 0.4rem var(--shadow-color);
-}
 .side-tools-container .tools-item.toggle-show-toc-tablet,
 .side-tools-container .tools-item.go-to-comments-tablet {
   display: none;

@@ -12,7 +12,6 @@ window.addEventListener('DOMContentLoaded', () => {
     styleStatus: {
       isDark: window.SiteTheme.getMode() === 'dark',
       themePreference: window.SiteTheme.getPreference(),
-      fontSizeLevel: 0,
       isShowToc: true
     },
     defaultDatetimeFormat: 'YYYY-MM-DD HH:mm:ss'
@@ -68,7 +67,6 @@ window.addEventListener('DOMContentLoaded', () => {
   KEEP.initExecute = () => {
     KEEP.initUtils()
     KEEP.initHeaderShrink()
-    KEEP.initModeToggle()
     KEEP.initBack2Top()
     KEEP.initCodeBlock()
     KEEP.setFooterVersion()

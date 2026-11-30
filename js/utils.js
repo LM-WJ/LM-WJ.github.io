@@ -2,7 +2,6 @@
 
 KEEP.initUtils = () => {
   KEEP.utils = {
-    rootHtmlDom: document.querySelector('html'),
     pageTopDom: document.querySelector('.page-main-content-top'),
     scrollProgressBarDom: document.querySelector('.scroll-progress-bar'),
     pjaxProgressBarDom: document.querySelector('.pjax-progress-bar'),
@@ -13,7 +12,6 @@ KEEP.initUtils = () => {
     innerHeight: window.innerHeight,
     pjaxProgressBarTimer: null,
     prevScrollValue: 0,
-    fontSizeLevel: 0,
     isHasScrollProgressBar: false,
     isHasScrollPercent: false,
     isHeaderTransparent: false,
@@ -189,67 +187,6 @@ KEEP.initUtils = () => {
 
         // side tools bar show handle
         KEEP.utils.headerShrink.sideToolsBarShowHandle()
-      })
-    },
-
-    // toggle show tools list
-    toggleShowToolsList() {
-      const sideToolsListDom = document.querySelector('.side-tools-list')
-      const toggleShowToolsDom = document.querySelector('.tool-toggle-show')
-
-      if (!toggleShowToolsDom?.hasClickListener) {
-        toggleShowToolsDom.addEventListener('click', (e) => {
-          sideToolsListDom.classList.toggle('show')
-          e.stopPropagation()
-        })
-        toggleShowToolsDom.hasClickListener = true
-      }
-
-      sideToolsListDom.querySelectorAll('.tools-item').forEach((item) => {
-        item.addEventListener('click', (e) => {
-          e.stopPropagation()
-        })
-      })
-      document.addEventListener('click', () => {
-        sideToolsListDom.classList.contains('show') && sideToolsListDom.classList.remove('show')
-      })
-    },
-
-    // global font adjust
-    globalFontAdjust() {
-      const fontSize = document.defaultView.getComputedStyle(document.body).fontSize
-      const fs = parseFloat(fontSize)
-
-      const initFontSize = () => {
-        const styleStatus = KEEP.getStyleStatus()
-        if (styleStatus) {
-          this.fontSizeLevel = styleStatus.fontSizeLevel
-          setFontSize(this.fontSizeLevel)
-        }
-      }
-
-      const setFontSize = (fontSizeLevel) => {
-        this.rootHtmlDom.style.setProperty(
-          'font-size',
-          `${fs * (1 + fontSizeLevel * 0.05)}px`,
-          'important'
-        )
-        KEEP.themeInfo.styleStatus.fontSizeLevel = fontSizeLevel
-        KEEP.setStyleStatus()
-      }
-
-      initFontSize()
-
-      document.querySelector('.tool-font-adjust-plus').addEventListener('click', () => {
-        if (this.fontSizeLevel === 5) return
-        this.fontSizeLevel++
-        setFontSize(this.fontSizeLevel)
-      })
-
-      document.querySelector('.tool-font-adjust-minus').addEventListener('click', () => {
-        if (this.fontSizeLevel <= 0) return
-        this.fontSizeLevel--
-        setFontSize(this.fontSizeLevel)
       })
     },
 
@@ -771,8 +708,6 @@ KEEP.initUtils = () => {
   // global
   KEEP.utils.initData()
   KEEP.utils.registerWindowScroll()
-  KEEP.utils.toggleShowToolsList()
-  KEEP.utils.globalFontAdjust()
   KEEP.utils.initHasToc()
   KEEP.utils.siteCountInitialize()
   KEEP.utils.pageNumberJump()
