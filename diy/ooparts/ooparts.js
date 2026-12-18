@@ -26,5 +26,23 @@
     svg+=`<text x="330" y="303" text-anchor="middle">铀矿层 · ${stages[cycle][0]}</text>`;set('cycle-title',`${cycle+1} / 4 · ${stages[cycle][0]}`);set('cycle-note',stages[cycle][1]);$('cycle-steps').innerHTML=stages.map((_,i)=>`<span class="${i===cycle?'active':''}"></span>`).join('');set('artifact-caption',`${stages[cycle][0]}：${stages[cycle][1]} 画面中的亮点表示反应活跃程度，不是矿石真实的发光颜色。`);return svg;
   }
   function render(){const record=records[artifact];set('artifact-title',record.title);set('artifact-badge',record.badge);set('surprise',record.surprise);set('evidence',record.evidence);$('artifact-source').href=record.source;set('artifact-source',record.sourceLabel);for(const key of Object.keys(records))$(key+'-controls').hidden=key!==artifact;$('artifact-scene').innerHTML=artifact==='mechanism'?mechanism():artifact==='cup'?cup():oklo();}
-  $('artifacts').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{artifact=b.dataset.artifact;pressed('artifacts',b);render();}));on('months','input',render);on('crank','click',()=>{$('months').value=Math.min(235,Number($('months').value)+1);render();});on('mechanism-reset','click',()=>{$('months').value=0;render();});on('light','input',render);$('light-options').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{$('light').value=b.dataset.light;render();}));on('cycle-next','click',()=>{cycle=(cycle+1)%stages.length;render();});on('cycle-reset','click',()=>{cycle=0;render();});render();
+  $('artifacts').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{artifact=b.dataset.artifact;pressed('artifacts',b);render();}));
+  let frame=0,goal=0;
+  function stopCrank(){cancelAnimationFrame(frame);frame=0}
+  on('months','input',()=>{stopCrank();render()});
+  on('crank','click',()=>{
+    const start=performance.now(),from=Number($('months').value);
+    goal=Math.min(235,(frame?goal:from)+1);
+    stopCrank();
+    function tick(now){
+      const t=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.max(0,Math.min(1,(now-start)/820));
+      $('months').value=from+(goal-from)*t*t*(3-2*t);
+      render();
+      frame=t<1?requestAnimationFrame(tick):0;
+    }
+    tick(start);
+  });
+  $('artifacts').addEventListener('click',stopCrank);
+  on('mechanism-reset','click',()=>{stopCrank();$('months').value=0;render()});
+  on('light','input',render);$('light-options').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{$('light').value=b.dataset.light;render();}));on('cycle-next','click',()=>{cycle=(cycle+1)%stages.length;render();});on('cycle-reset','click',()=>{cycle=0;render();});render();
 })();

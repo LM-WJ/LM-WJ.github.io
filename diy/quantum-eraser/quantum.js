@@ -25,6 +25,7 @@
 
   function setPlaying(active) {
     playing = active;
+    $('play').setAttribute('aria-pressed',String(active));
     syncEmission();
     set('play', playing ? '暂停发射' : '连续发射');
     $('total-count').closest('.stats').setAttribute('aria-live', playing ? 'off' : 'polite');

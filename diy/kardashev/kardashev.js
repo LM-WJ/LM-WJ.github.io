@@ -7,8 +7,8 @@
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const tau = 2 * Math.PI;
   const galaxyFlattening = 0.43;
-  const maxDelta = 0.05;
-  const response = 9;
+  const maxDelta = 0.25;
+  const response = 7;
   const initialExponent = Math.log10(2e13);
   const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 
@@ -28,10 +28,11 @@
   const stars = Array.from({ length: 90 }, (_, i) => (
     `<circle cx="${(i * 193 + 31) % 680}" cy="${(i * 107 + 17) % 330}" r="${i % 7 === 0 ? 1.5 : 0.7}" fill="#b1d0dc" opacity="${0.2 + i % 5 * 0.13}"/>`
   )).join('');
-  const galaxyStars = Array.from({ length: 400 }, (_, i) => {
-    const radius = 8 + Math.sqrt(i / 400) * 240;
-    const angle = i % 3 * tau / 3 + radius * 0.019;
-    return `<circle cx="${Math.cos(angle) * radius}" cy="${Math.sin(angle) * radius * galaxyFlattening}" r="${i % 11 === 0 ? 2 : 1}" fill="${i % 4 === 0 ? '#e6c78e' : '#99bfdf'}" opacity="${0.2 + i % 7 * 0.1}"/>`;
+  const noise = i => { const n = Math.sin(i * 18.726 + 4.287) * 41821.247; return n - Math.floor(n); };
+  const galaxyStars = Array.from({ length: 2100 }, (_, i) => {
+    const radius = 5 + Math.pow(noise(i), .78) * 244;
+    const angle = i % 3 * tau / 3 + radius * .022 + (noise(i+3061) + noise(i+4390) - 1) * (i % 7 ? .68 : 3.8);
+    return `<circle cx="${Math.cos(angle) * radius}" cy="${Math.sin(angle) * radius * galaxyFlattening}" r="${i % 21 === 0 ? 2 : .65+noise(i+1100)}" fill="${i % 4 === 0 ? '#e6c78e' : '#99bfdf'}" opacity="${0.2 + i % 7 * 0.1}"/>`;
   }).join('');
 
   cosmos.innerHTML = `
@@ -60,7 +61,7 @@
     </g>
     <g data-scene="galaxy" opacity="0">
       <ellipse rx="245" ry="88" fill="#7f91a4" opacity=".07" transform="rotate(-15)"/>
-      <circle r="72" fill="url(#glow)"/>
+      <ellipse rx="120" ry="60" fill="url(#glow)"/><ellipse rx="44" ry="21" fill="url(#sun)" opacity=".25"/><ellipse rx="16" ry="9" fill="#fff5de" opacity=".7"/>
       <g data-galaxy-disc>${galaxyStars}</g>
     </g>`;
 
@@ -143,6 +144,12 @@
     if (opacity > 0) scene.setAttribute('transform', `translate(340 173) scale(${scale})`);
   }
 
+  let renderer=null, frozen=false, travel=null, tour=-1;
+  cosmos.addEventListener('space-renderer',event=>{
+    renderer=event.detail;
+    paint(0);
+  });
+
   function paint(dt) {
     elapsed += dt;
     const planetProgress = smoothstep(0, 1.35, current);
@@ -153,14 +160,18 @@
     planetOrbit.phase = (planetOrbit.phase + dt * planetOrbit.speed * (0.7 + planetProgress * 0.5)) % tau;
     for (const orbit of starOrbits) orbit.phase = (orbit.phase + dt * orbit.speed * (0.65 + stellar * 0.55)) % tau;
 
+    if(renderer){
+      renderer(current,elapsed);
+    } else {
     const planetOpacity = 1 - stellar;
     const starOpacity = stellar * (1 - galactic);
-    placeScene(planet, planetOpacity, 0.97 + planetProgress * 0.04 + stellar * 0.11);
-    placeScene(star, starOpacity, 0.88 + stellar * 0.12 + galactic * 0.13);
-    placeScene(galaxy, galactic, 0.85 + galactic * 0.15);
+    placeScene(planet, planetOpacity, 1.35 - planetProgress * .34 - stellar * .83);
+    placeScene(star, starOpacity, 1.66 - stellar * .66 - galactic * .83);
+    placeScene(galaxy, galactic, 1.85 - galactic * .85);
 
     if (planetOpacity > 0) {
-      land.setAttribute('transform', `rotate(${spin * 360 / tau})`);
+      if(land.dataset.ready)land.dispatchEvent(new CustomEvent('rotate-globe',{detail:spin}));
+      else land.setAttribute('transform', `rotate(${spin * 360 / tau})`);
       paintOrbit(planetOrbit, 0.91 + planetProgress * 0.1, 5 + 19 * smoothstep(0, 1.05, current));
     }
     if (starOpacity > 0) {
@@ -178,6 +189,7 @@
       node.setAttribute('opacity', base * (0.84 + 0.16 * Math.sin(elapsed * speed + phase)));
     }
 
+    }
     const scene = galactic >= 0.5 ? 'galaxy' : stellar >= 0.5 ? 'star' : 'planet';
     const labelOpacity = Math.abs(2 * (stellar < 1 ? stellar : galactic) - 1);
     if (labelOpacity !== lastLabelOpacity) {
@@ -185,7 +197,7 @@
       lastLabelOpacity = labelOpacity;
     }
     if (scene !== lastScene) {
-      sceneLabel.textContent = { planet: 'PLANETARY HORIZON', star: 'STELLAR COLLECTORS', galaxy: 'GALACTIC NETWORK' }[scene];
+      sceneLabel.textContent = { planet: 'I', star: 'II', galaxy: 'III' }[scene];
       lastScene = scene;
     }
     let caption;
@@ -209,14 +221,29 @@
     frame = null;
     const dt = previousTime === null ? 0 : Math.min((time - previousTime) / 1000, maxDelta);
     previousTime = time;
-    current += (target - current) * -Math.expm1(-response * dt);
+    if(tour>=0){
+      tour=Math.min(24,tour+dt);
+      const keys=[[0,initialExponent],[2,initialExponent],[5,16],[7,16],[13,26],[16,26],[22,36],[24,36]];
+      const i=keys.findIndex(([t])=>t>tour);
+      if(i>0){
+        const [t0,x0]=keys[i-1],[t1,x1]=keys[i];
+        const next=x0+(x1-x0)*smoothstep(t0,t1,tour);
+        if(Math.abs((next-6)/10-target)>1e-9)update(next,true,'tour');
+        current=target;
+      }else stopTour();
+    }else if(travel){
+      travel.time+=dt;
+      const u=smoothstep(0,travel.duration,travel.time);
+      current=travel.from+(target-travel.from)*u;
+      if(u===1)travel=null;
+    }else current+=(target-current)*-Math.expm1(-response*dt);
     if (Math.abs(target - current) < 0.0001) current = target;
-    paint(dt);
+    paint(frozen?0:dt);
     scheduleFrame();
   }
 
   function scheduleFrame() {
-    if (frame === null && inView && !document.hidden && !reduceMotion?.matches) {
+    if ((!frozen || current !== target || tour>=0) && frame === null && inView && !document.hidden && !reduceMotion?.matches) {
       frame = requestAnimationFrame(animate);
     }
   }
@@ -225,7 +252,7 @@
     if (document.hidden || !inView || reduceMotion?.matches) stopFrames();
     if (reduceMotion?.matches) {
       current = target;
-      paint(0);
+      travel=null;stopTour();paint(0);
     } else {
       scheduleFrame();
     }
@@ -238,7 +265,21 @@
   const powerSlider = $('exponent');
   const presets = [...$('presets').querySelectorAll('button')];
 
-  function update(exponent, syncCustomPower = true) {
+  function stopTour(){
+    tour=-1;
+    cosmos.dispatchEvent(new Event('tour-end'));
+  }
+  cosmos.addEventListener('tour',()=>{
+    if(tour>=0){stopTour();return}
+    frozen=false;travel=null;tour=0;
+    update(initialExponent,true,'tour');current=target;paint(0);scheduleFrame();
+  });
+  cosmos.addEventListener('freeze',e=>{
+    frozen=e.detail;
+    if(frozen){stopTour();travel=null;current=target;paint(0)}
+    refreshPlayback();
+  });
+  function update(exponent, syncCustomPower = true, input='jump') {
     const k = (exponent - 6) / 10;
     const watts = 10 ** exponent;
     const next = k < 1 ? 1 : k < 2 ? 2 : 3;
@@ -253,8 +294,13 @@
     powerSlider.value = exponent;
     if (syncCustomPower) $('custom-power').value = watts.toExponential(3);
     set('power-error', '');
-    target = k;
-    if (reduceMotion?.matches) {
+    if(input!=='tour'){
+      if(tour>=0)stopTour();
+      travel=input==='jump'&&!reduceMotion?.matches&&!frozen&&Math.abs(k-current)>.018
+        ? {from:current,time:0,duration:.65+Math.abs(k-current)*.95} : null;
+    }
+    target=k;
+    if (reduceMotion?.matches || frozen) {
       current = target;
       paint(0);
     } else {
@@ -263,12 +309,20 @@
     for (const button of presets) button.setAttribute('aria-pressed', String(Math.abs(Number(button.dataset.p) - exponent) < 0.01));
   }
 
-  powerSlider.addEventListener('input', () => update(powerSlider.valueAsNumber));
-  scale.addEventListener('input', () => update(6 + scale.valueAsNumber * 10));
+  powerSlider.addEventListener('input', () => update(powerSlider.valueAsNumber,true,"drag"));
+  scale.addEventListener('input', () => update(6 + scale.valueAsNumber * 10,true,"drag"));
   for (const tick of document.querySelectorAll('.scale-ticks button')) {
     tick.addEventListener('click', () => update(6 + Number(tick.dataset.level) * 10));
   }
-  for (const button of presets) button.addEventListener('click', () => update(Number(button.dataset.p)));
+  function revealScene(){
+    const box=cosmos.getBoundingClientRect();
+    if(box.top<0 || box.bottom>innerHeight){
+      $('scene-title').scrollIntoView({block:'start',behavior:reduceMotion?.matches?'instant':'smooth'});
+    }
+  }
+  for (const button of presets) button.addEventListener('click', () => {
+    update(Number(button.dataset.p));revealScene();
+  });
   on('power-form', 'submit', event => {
     event.preventDefault();
     const raw = $('custom-power').value.trim();
@@ -277,7 +331,7 @@
       set('power-error', '请输入 10⁶ 到 10³⁶ 之间的正功率，例如 2e13。');
       return;
     }
-    update(Math.log10(watts), false);
+    update(Math.log10(watts), false);revealScene();
   });
 
   reduceMotion?.addEventListener?.('change', refreshPlayback);

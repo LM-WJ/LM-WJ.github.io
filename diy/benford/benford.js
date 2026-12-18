@@ -12,7 +12,15 @@
     $('chart').innerHTML=svg;$('digit-table').innerHTML=counts.map((n,i)=>`<tr><td>${i+1}</td><td>${num(n)}</td><td>${(p[i]*100).toFixed(2)}%</td><td>${(expected[i]*100).toFixed(2)}%</td></tr>`).join('');
     set('valid-count',num(total));set('first-one',total?(p[0]*100).toFixed(1)+'%':'—');set('deviation',total?(p.reduce((s,v,i)=>s+Math.abs(v-expected[i]),0)*100/9).toFixed(2):'—');set('dataset-note',notes[$('dataset').value]);set('input-status',$('dataset').value==='custom'?`读取 ${num(tokens)} 项；忽略 ${num(ignored)} 项零值、非法数字或超出数值范围的输入。`:'');
   }
+  window.addEventListener('benford-sample',({detail:{values,label}})=>{
+    const counts=Array(9).fill(0);
+    values.forEach(v=>counts[leadingDigit(v)-1]++);
+    notes[$('dataset').value]=label;
+    set('dataset-label',label);
+    render(counts);
+  });
   function generate(){
+    if(!['log','growth','fib','uniform','custom'].includes($('dataset').value))return;
     const kind=$('dataset').value,n=Number($('sample-size').value),counts=Array(9).fill(0);set('dataset-label',$('dataset').selectedOptions[0].textContent);
     if(kind==='custom'){const raw=$('custom-data').value.trim(),tokens=raw?raw.split(/[\s,，;；、]+/).filter(Boolean):[];let ignored=0;tokens.forEach(token=>{const valid=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(token),v=Number(token);if(!valid||!Number.isFinite(v)||v===0){ignored++;return;}counts[leadingDigit(v)-1]++;});render(counts,ignored,tokens.length);return;}
     if(kind==='fib'){let a=1n,b=1n;for(let i=0;i<n;i++){counts[Number(a.toString()[0])-1]++;[a,b]=[b,a+b];}}

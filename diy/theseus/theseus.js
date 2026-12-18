@@ -1,10 +1,36 @@
 (() => {
   'use strict';
   const {$,set,on,pressed}=Lab,total=24,replaced=Array(total).fill(false);let vote=null;
-  function boat(isA,rebuild){let svg='<path d="M180 20V147" stroke="var(--ink)" stroke-width="4" opacity=".5"/><path d="M188 29L285 128H188Z" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/><path d="M170 50L110 127H170Z" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/><path d="M23 158 Q50 225 180 229 Q310 225 337 158" fill="none" stroke="var(--line)" stroke-width="3"/>';
-    for(let row=0;row<4;row++){const width=310-row*36,x=25+row*18;for(let col=0;col<6;col++){const i=row*6+col,filled=isA||replaced[i],color=isA?(replaced[i]?'#149a91':'#ad8650'):'#ad8650',w=width/6-3,y=150+row*18;
-      svg+=`<rect x="${x+col*width/6}" y="${y}" width="${w}" height="15" rx="3" fill="${filled?color:'none'}" stroke="${filled?color:'var(--muted)'}" stroke-dasharray="${filled?'0':'3 3'}" opacity="${filled?1:.3}" ${isA?`role="button" tabindex="0" data-board="${i}" aria-label="第 ${i+1} 块船板，${replaced[i]?'新木板，点击恢复原板':'原始木板，点击替换'}"`:''}><title>第 ${i+1} 块 · ${filled?(isA&&replaced[i]?'新板':'原板'):'尚未收集'}</title></rect>`;
-    }}return !isA&&!rebuild?'<text x="180" y="110" text-anchor="middle" class="axis-text">旧木板暂存中</text>'+svg.slice(svg.indexOf('<rect')):svg;
+  function boat(isA,rebuild) {
+    const id=isA?'a':'b';
+    const grain=(name,wood,ink)=>`<pattern id="${id+name}" width="61" height="17" patternUnits="userSpaceOnUse">
+      <path fill="${wood}" d="M0 0h61v17H0z"/><g fill="none" stroke="${ink}" stroke-width=".8">
+      <path d="M0 3Q8 1 20 3T45 3L61 3M0 8Q15 9 22 7T40 9L61 8M0 13Q13 14 20 12T44 13H61"/>
+      <ellipse cx="32" cy="8" rx="5" ry="2"/></g></pattern>`;
+    let svg=`<defs>${grain('old','#99623a','#67391f')}${grain('fresh','#f3d69c','#d2a361')}
+      <linearGradient id="${id}sail" x2="0" y2="1"><stop stop-color="#fffdf3"/><stop offset="1" stop-color="#dfc598"/></linearGradient></defs>
+      <path d="M5 210q50-11 100 0t100 0t145 0v23H5Z" fill="#a1c9c1" opacity=".58"/>
+      <g class="tide" fill="none" stroke="#4f9495" opacity=".72">${Array.from({length:14},(_,j)=>`<path d="M${(j*67)%301} ${216+j%4*6}q12 4 23 0t23 0"/>`).join('')}</g>`;
+    if (!rebuild) svg+='<text x="180" y="110" text-anchor="middle" class="axis-text">旧木板暂存中</text>';
+    svg+='<g class="rig">';
+    if(rebuild) svg+=`<g opacity="${isA?1:.28+.72*replaced.filter(Boolean).length/total}" stroke="#664a32" stroke-linejoin="round">
+      <path d="M176 152V9h5v143M178 12l58 8-58 7" fill="#ac5136"/>
+      <path d="M40 153L178 20 316 151M53 149L97 43 74 151M277 149L262 32 293 150" fill="none"/>
+      <path d="M98 42L260 31Q233 79 271 130Q181 112 88 139Q116 96 98 42Z" fill="url(#${id}sail)"/>
+      <path d="M117 42Q135 86 111 133L127 130Q148 88 134 40M225 34Q205 80 231 124L245 126Q217 80 241 33" fill="#b75f43" stroke="none"/>
+      <path d="M86 43L272 30M30 147H329" stroke-width="4"/>
+      <path d="M147 43Q159 80 139 127M169 41Q175 90 163 124M197 38Q186 87 200 122" stroke="#9d835f" fill="none" opacity=".52"/>
+      <path d="M29 150Q10 143 18 103Q28 124 43 127L41 146M317 150L343 117Q332 156 309 171" fill="#985633"/>
+      <path d="M20 146H333L316 152H40Z" fill="#ce9656"/>
+      ${Array.from({length:14},(_,i)=>`<circle cx="${54+i*19}" cy="144" r="4" fill="${i%2?'#b55935':'#e0bc76'}"/>`).join('')}</g>`;
+    svg+='</g><g>';
+    for(let row=0;row<4;row++)for(let col=0;col<6;col++){
+      const i=row*6+col,filled=isA||replaced[i],fresh=isA&&replaced[i];
+      const x=(r,c)=>24+r*17+c*(312-r*34)/6,y=151+row*17;
+      const d=`M${x(row,col)} ${y}L${x(row,col+1)} ${y} ${x(row+1,col+1)} ${y+16} ${x(row+1,col)} ${y+16}Z`;
+      svg+=`<path d="${d}" fill="${filled?'url(#'+id+(fresh?'fresh':'old')+')':'none'}" stroke="${filled?'#69462c':'#877860'}" stroke-dasharray="${filled?'none':'3 3'}" opacity="${filled?1:.6}" ${isA?`role="button" tabindex="0" aria-pressed="${fresh}" data-board="${i}" aria-label="第 ${i+1} 块船板，${fresh?'新木板，点击恢复原板':'原始木板，点击替换'}"`:''}><title>第 ${i+1} 块 · ${filled?(fresh?'新板':'原板'):'尚未收集'}</title></path>`;
+    }
+    return svg+'</g>';
   }
   function render(message){const n=replaced.filter(Boolean).length,rebuild=$('rebuild').checked;
     // Remember the focused plank across SVG updates so keyboard users can continue.

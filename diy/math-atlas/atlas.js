@@ -260,6 +260,26 @@
     const title = element(routeState ? 'h3' : 'h2', person.name);
     const about = element('p', `${person.dates} · ${person.description}`, 'panel-description');
     items.push(element('p', person.topicTitle, 'panel-kicker'), title, about, sourceLinks(person.sources, 'panel-links'));
+    const portraits = {
+      'p-newton': ['newton','Godfrey Kneller · 1689','GodfreyKneller-IsaacNewton-1689.jpg'],
+      'p-leibniz': ['leibniz','Christoph Bernhard Francke · c. 1695','Christoph_Bernhard_Francke_-_Bildnis_des_Philosophen_Leibniz_%28ca._1695%29.jpg']
+    };
+    const portrait = portraits[person.id];
+    if (portrait) {
+      const img = element('img','','portrait');
+      img.src='/diy/explore/'+portrait[0]+'.webp';img.alt=person.name;
+      const credit=element('a',portrait[1]+' · Public domain','panel-description');
+      credit.href='https://commons.wikimedia.org/wiki/File:'+portrait[2];
+      items.push(img,credit);
+    }
+    const equations = {
+      'p-newton':['F = ma','用现代记号写出的恒质量情形。牛顿把地面物体和行星的运动放进了同一套力学框架。'],
+      'p-leibniz':['∫ u dv = uv − ∫ v du','从乘积求导可以倒推出分部积分。今天常用的积分号与微分记号沿袭了莱布尼茨的写法。'],
+      'p-euler':['eⁱπ + 1 = 0','把欧拉公式中的角度取为 π，三角函数和指数函数就在这里相遇。'],
+      'p-gauss':['1 + … + n = n(n + 1) / 2','把首尾两项配对，每一对的和都相同。这是常与高斯童年故事一起讲的求和方法。']
+    };
+    const entry=equations[person.id];
+    if(entry)items.push(element('div',entry[0],'equation'),element('p',entry[1],'panel-description'));
     const connections = neighbors.get(person.id).filter(edge => filter.has(edge.category));
     const label = `直接关系 · ${connections.length} 条`;
     const list = element('ul', '', 'relation-list');

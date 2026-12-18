@@ -6,7 +6,7 @@ void main(){gl_Position=vec4(p,0,1);}
 const FS = `
 precision highp float;
 uniform vec2 res;
-uniform float time, power, iters, zoom, rotX, rotY, speed, lightMode;
+uniform float time, power, iters, zoom, rotX, rotY, speed, lightMode, material;
 
 float bulb(vec3 pos){
   vec3 z=pos; float dr=1.,r=0.;
@@ -42,7 +42,7 @@ void main(){
   vec3 ro=rot*vec3(0,0,zoom);
   vec3 rd=normalize(rot*vec3(uv,-2.));
   float t=0.;
-  vec3 background=pow(vec3(37./255.),vec3(2.2));
+  vec3 background=pow(vec3(mix(.076,.975,lightMode)),vec3(2.2));
   vec3 col=background;
   for(int i=0;i<90;i++){
     vec3 p=ro+rd*t;
@@ -56,8 +56,11 @@ void main(){
       float ao=1.-float(i)/90.;
       vec3 baseCol=mix(vec3(.05,.2,.55),vec3(.95,.5,.05),1.-ao);
       baseCol=mix(baseCol,vec3(.4,.8,.9),ao*ao*.3);
+      if(material>.5)baseCol=vec3(.91,.89,.83);
+      if(material>1.5)baseCol=mix(vec3(.12,.38,.34),vec3(.75,.37,.13),ao*ao);
+      if(material>2.5)baseCol=.53+.42*cos(vec3(.0,2.,4.)+3.5*n.y+4.*ao);
       col=(baseCol*(0.1+diff)+vec3(.9,.95,1.)*spec)*ao;
-      col=mix(col,background,smoothstep(0.,1.,t/7.)*mix(1.,.2,lightMode));
+      col=mix(col,background,smoothstep(0.,1.,t/7.)*mix(.65,.09,lightMode));
       break;
     }
     t+=max(d*.7,.002);
