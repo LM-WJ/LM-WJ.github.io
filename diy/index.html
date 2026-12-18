@@ -60,7 +60,7 @@
     KEEP.language_code_block = {"copy":"复制代码","copied":"已复制","fold":"折叠代码块","folded":"已折叠"}
     KEEP.language_copy_copyright = {"copy":"复制版权信息","copied":"已复制","title":"原文标题","author":"原文作者","link":"原文链接"}
   </script>
-<meta name="generator" content="Hexo 7.3.0"><link rel="stylesheet" href="/css/language.css?v=d47913ffb482"><link rel="stylesheet" href="/css/theme.css?v=86a249194de7"><script defer data-site-language data-catalog="/i18n/en-da1155c7d7c6.json" src="/js/site-language.js?v=cd98bb75c771"></script></head>
+<meta name="generator" content="Hexo 7.3.0"><link rel="stylesheet" href="/css/language.css?v=d47913ffb482"><link rel="stylesheet" href="/css/theme.css?v=86a249194de7"><script defer data-site-language data-catalog="/i18n/en-43be2f2a5f8c.json" src="/js/site-language.js?v=cd98bb75c771"></script></head>
 
 
 <body>
@@ -230,7 +230,23 @@
             <div class="page-content border-box keep-markdown-body ">
                 
                     <h1 class="diy-page-title">有趣的东西</h1>
-<p class="diy-page-intro">一些有意思的知识，可视化与互动</p>
+<p class="diy-page-intro">一些有意思的知识、创作与互动</p>
+
+<a class="flora" href="https://game.lmshop.top/" target="_blank" rel="noopener noreferrer" data-pjax="false">
+  <div class="flora-scene" aria-hidden="true">
+    <img     src="/images/flora-pea_vine.svg"   alt="">
+    <img     src="/images/flora-sun_sprite.svg"   alt="">
+    <img     src="/images/flora-bottle.svg"   alt="">
+    <img     src="/images/flora-golden_lotus.svg"   alt="">
+    <img     src="/images/flora-slime.svg"   alt="">
+  </div>
+  <div class="flora-copy">
+    <span class="flora-label">ORIGINAL GAME · 独立游戏</span>
+    <div class="flora-name">灵梦 <span>FloraWilds</span></div>
+    <p>像素风植物养成 × 荒野肉鸽割草</p>
+    <span class="flora-play">开始游戏 ↗</span>
+  </div>
+</a>
 
 <!-- 新增或更新作品时同步 data-updated（YYYY-MM-DD），首页会自动排序；同日以靠后的作品优先。 -->
 <div class="diy-grid">
@@ -281,6 +297,39 @@
 </div>
 
 <style>
+a.flora { position:relative; display:block; isolation:isolate; overflow:hidden; margin:0 0 22px; border-radius:12px; background:#102930; text-decoration:none; box-shadow:0 6px 18px #02061728; }
+.flora-scene { position:absolute; inset:0 0 0 auto; width:69%; background:url(/images/flora-valley.svg) center bottom/100% 100% no-repeat; z-index:-1; }
+.flora-scene::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#102930 0%,transparent 48%); }
+.flora-scene img { position:absolute; height:auto; width:12%; bottom:14%; transform-origin:50% 93%; }
+.flora-scene img:nth-child(1) { left:27%; bottom:12%; }
+.flora-scene img:nth-child(2) { left:40%; bottom:31%; width:13%; }
+.flora-scene img:nth-child(3) { left:53%; width:18%; }
+.flora-scene img:nth-child(4) { left:75%; width:10%; bottom:12%; }
+.flora-scene img:nth-child(5) { left:87%; bottom:9%; width:9%; }
+.flora-copy { padding:32px 4.6%; }
+.flora-label { color:#a1e1c4; font-size:11px; font-weight:600; letter-spacing:.14em; }
+.flora-copy .flora-name { margin:14px 0 6px; font-size:34px; line-height:1.3; color:#fff9e5; font-weight:700; }
+.flora-copy .flora-name span { font-size:.79em; color:inherit; }
+.flora-copy p { color:#d4e5df; margin:0 0 23px; font-size:15px; line-height:1.6; }
+.flora-play { display:inline-block; padding:9px 18px; background:#ffe19b; color:#143331; font-size:14px; font-weight:700; border-radius:7px; }
+.flora:is(:hover,:focus-visible) .flora-play { background:#ffefc5; }
+.flora:focus-visible { outline:3px solid #099; outline-offset:4px; }
+@media (prefers-reduced-motion:no-preference) {
+  .flora:is(:hover,:focus-visible) img { animation:flora-sway 1.4s ease-in-out infinite alternate; }
+  .flora:is(:hover,:focus-visible) img:nth-child(even) { animation-delay:-.8s; }
+  @keyframes flora-sway { from { transform:rotate(-5deg); } to { transform:rotate(5deg); } }
+}
+@media (min-width:701px) and (max-width:960px) { .flora-scene { width:65%; background-size:cover; background-position:65% bottom; } .flora-scene img:first-child { left:32%; } }
+@media (max-width:700px) {
+  .flora-copy { padding:23px 22px 36%; }
+  .flora-copy .flora-name { font-size:29px; }
+  .flora-copy p { margin-bottom:14px; font-size:14px; }
+  .flora-scene { width:100%; height:auto; top:auto; aspect-ratio:2.25; }
+  .flora-scene::before { background:linear-gradient(#102930,transparent 43%); }
+  .flora-scene img:first-child { left:13%; }
+  .flora-scene img:nth-child(2) { left:30%; }
+  .flora-scene img:nth-child(3) { left:48%; }
+}
 .diy-page-title { margin: 0 0 24px; }
 .diy-page-intro { color: #708582; margin: -10px 0 28px; font-size: 15px; line-height: 1.7; }
 .diy-card-cover svg { width: 100%; max-width: 300px; height: 200px; }
