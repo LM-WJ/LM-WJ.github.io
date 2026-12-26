@@ -99,6 +99,57 @@ html[lang="en"] .page-container .header-wrapper .header-content .left .site-name
     font-size: 16px;
 }
 
+button.search-popup-trigger,
+button.menu-bar,
+.search-header button {
+    padding: 0;
+    border: 0;
+    font: inherit;
+    background: transparent;
+    cursor: pointer;
+}
+
+.pc .search-popup-trigger {
+    width: 100%;
+    height: 100%;
+}
+
+.search-popup button:focus-visible {
+    outline: 2px solid var(--text-color-1);
+    outline-offset: 3px;
+}
+
+.search-popup #search-result #no-result.search-error {
+    padding: 1rem;
+    color: var(--text-color-2);
+    text-align: center;
+}
+
+.search-popup .search-retry {
+    margin-top: 1rem;
+    padding: 6px 18px;
+    color: inherit;
+    font: inherit;
+    border: 1px solid currentColor;
+    border-radius: 7px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.post-page-container :is(h1.post-title, h1.cover-post-title) {
+    margin: 0;
+}
+
+/* Extend hit areas without moving the icons or clipping the site name. */
+@media (max-width: 960px) {
+    .header-wrapper .header-theme-toggle { position: relative; }
+    .header-wrapper :is(.header-theme-toggle, .mobile .icon-item)::after {
+        content: "";
+        position: absolute;
+        inset: -6px -2px;
+    }
+}
+
 .page-container .header-wrapper .header-content .right .pc .menu-item::before {
     bottom: -7px;
     height: 1px;

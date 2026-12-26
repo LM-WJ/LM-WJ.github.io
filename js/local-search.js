@@ -13,6 +13,9 @@ KEEP.initLocalSearch = () => {
   let isfetched = false
   let datas
   let searchRequest = 0
+  let loading = false
+  let opener
+  const overlay = document.querySelector('.search-pop-overlay')
   let isXml = true
   if (searchPath.length === 0) {
     searchPath = 'search.xml'
@@ -219,17 +222,26 @@ KEEP.initLocalSearch = () => {
 
   const fetchData = () => {
     const request = ++searchRequest
+    loading = true
+    isfetched = false
+    resultContent.innerHTML = '<div id="no-result"><i class="fas fa-spinner fa-pulse fa-5x fa-fw"></i></div>'
     const language = window.SiteLanguage?.getLanguage() || 'zh-CN'
     const localized = language !== 'zh-CN'
     const path = localized ? `i18n/search-${language}.json` : searchPath
-    return fetch(KEEP.hexo_config.root + path)
-      .then((response) => response.text())
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 15000)
+    return fetch(KEEP.hexo_config.root + path, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Search index unavailable')
+        return response.text()
+      })
       .then((res) => {
         if (request !== searchRequest) return
         // Get the contents from search data
-        isfetched = true
-        datas = isXml && !localized
-          ? [...new DOMParser().parseFromString(res, 'text/xml').querySelectorAll('entry')].map(
+        const xml = isXml && !localized ? new DOMParser().parseFromString(res, 'text/xml') : null
+        if (xml?.querySelector('parsererror')) throw new Error('Invalid search XML')
+        datas = xml
+          ? [...xml.querySelectorAll('entry')].map(
               (element) => {
                 return {
                   title: element.querySelector('title').textContent,
@@ -248,45 +260,53 @@ KEEP.initLocalSearch = () => {
             data.url = decodeURIComponent(data.url).replace(/\/{2,}/g, '/')
             return data
           })
-        // Remove loading animation
-        const noResultDom = document.querySelector('#no-result')
-        noResultDom && (noResultDom.innerHTML = '<i class="fas fa-search fa-5x"></i>')
+        loading = false
+        isfetched = true
         inputEventFunction()
       })
-      .catch(() => { if (request === searchRequest) isfetched = false })
+      .catch(() => {
+        if (request !== searchRequest) return
+        loading = false
+        isfetched = false
+        resultContent.innerHTML = '<div id="no-result" class="search-error"><div role="alert">搜索加载失败，请重试。</div><button type="button" class="search-retry">重试</button></div>'
+        resultContent.querySelector('button').addEventListener('click', () => {
+          searchInputDom.focus()
+          fetchData()
+        })
+      })
+      .finally(() => clearTimeout(timeout))
   }
 
+  const preload = KEEP.theme_config?.local_search?.preload === true
   document.addEventListener('site:language', () => {
+    ++searchRequest
+    loading = false
     isfetched = false
-    if (document.querySelector('.search-pop-overlay').classList.contains('active') || KEEP.theme_config?.local_search?.preload === true) fetchData()
+    if (overlay.classList.contains('active') || preload) fetchData()
   })
+  if (preload) fetchData()
 
-  if (KEEP.theme_config?.local_search?.preload === true) {
-    fetchData()
-  }
-
-  if (searchInputDom) {
-    searchInputDom.addEventListener('input', inputEventFunction)
-  }
-
-  // Handle and trigger popup window
-  document.querySelectorAll('.search-popup-trigger').forEach((element) => {
+  searchInputDom.addEventListener('input', inputEventFunction)
+  document.querySelectorAll('.search-popup-trigger').forEach(element => {
     element.addEventListener('click', () => {
+      opener = element
       document.body.style.overflow = 'hidden'
-      document.querySelector('.search-pop-overlay').classList.add('active')
-      setTimeout(() => searchInputDom.focus(), 500)
-      if (!isfetched) fetchData()
+      overlay.classList.add('active')
+      searchInputDom.focus({ preventScroll: true })
+      if (!isfetched && !loading) fetchData()
     })
   })
 
   // Monitor main search box
   const onPopupClose = () => {
+    if (!overlay.classList.contains('active')) return
     document.body.style.overflow = ''
-    document.querySelector('.search-pop-overlay').classList.remove('active')
+    overlay.classList.remove('active')
+    opener?.focus({ preventScroll: true })
   }
 
-  document.querySelector('.search-pop-overlay').addEventListener('click', (event) => {
-    if (event.target === document.querySelector('.search-pop-overlay')) {
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) {
       onPopupClose()
     }
   })
@@ -297,9 +317,16 @@ KEEP.initLocalSearch = () => {
   })
   document.querySelector('.close-popup-btn').addEventListener('click', onPopupClose)
   window.addEventListener('pjax:success', onPopupClose)
-  window.addEventListener('keyup', (event) => {
-    if (event.key === 'Escape') {
-      onPopupClose()
+  overlay.addEventListener('keydown', event => {
+    if (event.key === 'Escape') onPopupClose()
+    if (event.key !== 'Tab') return
+    const items = overlay.querySelectorAll('button, input, a[href]')
+    const first = items[0]
+    const last = items[items.length - 1]
+    if (event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault()
+      const target = event.shiftKey ? last : first
+      target.focus()
     }
   })
 }

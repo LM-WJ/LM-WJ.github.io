@@ -264,6 +264,8 @@ keep-mobile()
   font-family: 'Font Awesome 6 Free';
   content: '\f0c1';
 }
+.keep-markdown-body.large-headings h2,
+.keep-markdown-body > .post.large-headings h2,
 .keep-markdown-body h1,
 .keep-markdown-body > .post h1 {
   font-weight: 600;
@@ -271,12 +273,18 @@ keep-mobile()
 keep-tablet()
 keep-mobile()
 }
+.keep-markdown-body.large-headings h2 a.headerlink,
+.keep-markdown-body > .post.large-headings h2 a.headerlink,
 .keep-markdown-body h1 a.headerlink,
 .keep-markdown-body > .post h1 a.headerlink,
+.keep-markdown-body.large-headings h2 a.markdownIt-Anchor,
+.keep-markdown-body > .post.large-headings h2 a.markdownIt-Anchor,
 .keep-markdown-body h1 a.markdownIt-Anchor,
 .keep-markdown-body > .post h1 a.markdownIt-Anchor {
   font-size: 1.344rem;
 }
+.keep-markdown-body.large-headings h3,
+.keep-markdown-body > .post.large-headings h3,
 .keep-markdown-body h2,
 .keep-markdown-body > .post h2 {
   font-weight: 600;
@@ -284,8 +292,12 @@ keep-mobile()
 keep-tablet()
 keep-mobile()
 }
+.keep-markdown-body.large-headings h3 a.headerlink,
+.keep-markdown-body > .post.large-headings h3 a.headerlink,
 .keep-markdown-body h2 a.headerlink,
 .keep-markdown-body > .post h2 a.headerlink,
+.keep-markdown-body.large-headings h3 a.markdownIt-Anchor,
+.keep-markdown-body > .post.large-headings h3 a.markdownIt-Anchor,
 .keep-markdown-body h2 a.markdownIt-Anchor,
 .keep-markdown-body > .post h2 a.markdownIt-Anchor {
   font-size: 1.28rem;

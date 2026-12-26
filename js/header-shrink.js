@@ -57,17 +57,26 @@ KEEP.initHeaderShrink = () => {
     },
 
     toggleHeaderDrawerShow() {
-      const domList = [this.windowMaskDom, document.querySelector('.menu-bar')]
-
-      if (KEEP.theme_config?.pjax?.enable === true) {
-        domList.push(...this.drawerMenuListDom.querySelectorAll('.not-sub-menu'))
-        domList.push(...this.drawerMenuListDom.querySelectorAll('.has-sub-menu .sub-menu-item'))
+      const button = document.querySelector('.menu-bar')
+      const drawer = document.querySelector('.header-drawer')
+      const setOpen = (open, restore = false) => {
+        document.body.classList.toggle('show-header-drawer', open)
+        drawer.inert = !open
+        button.setAttribute('aria-expanded', String(open))
+        if (open) drawer.querySelector('a')?.focus({ preventScroll: true })
+        else if (restore) button.focus({ preventScroll: true })
       }
-
-      domList.forEach((v) => {
-        v.addEventListener('click', () => {
-          document.body.classList.toggle('show-header-drawer')
-        })
+      button.addEventListener('click', () => setOpen(!document.body.classList.contains('show-header-drawer')))
+      this.windowMaskDom.addEventListener('click', () => setOpen(false, true))
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && document.body.classList.contains('show-header-drawer')) setOpen(false, true)
+      })
+      this.drawerMenuListDom.addEventListener('click', event => {
+        if (event.target.closest('.not-sub-menu, .sub-menu-item')) setOpen(false)
+      })
+      document.querySelector('.header-wrapper .left').addEventListener('click', () => setOpen(false))
+      document.querySelectorAll('.search-popup-trigger').forEach(trigger => {
+        trigger.addEventListener('click', () => setOpen(false))
       })
     },
 
@@ -79,19 +88,11 @@ KEEP.initHeaderShrink = () => {
           menu.parentElement.classList.toggle('show-sub-menu')
         })
       })
-    },
-
-    closeHeaderDrawer() {
-      const siteInfoDom = document.querySelector('.header-wrapper .header-content .left')
-      siteInfoDom.addEventListener('click', () => {
-        document.body.classList.remove('show-header-drawer')
-      })
     }
   }
   KEEP.utils.headerShrink.init()
   KEEP.utils.headerShrink.headerShrink()
   KEEP.utils.headerShrink.toggleHeaderDrawerShow()
   KEEP.utils.headerShrink.menuNavJumpHandle()
-  KEEP.utils.headerShrink.closeHeaderDrawer()
   KEEP.utils.headerShrink.cleanHeaderShrink()
 }

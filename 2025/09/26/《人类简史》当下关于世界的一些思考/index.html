@@ -37,7 +37,7 @@
     
 <link rel="stylesheet" href="/css/style.css">
 
-    <link rel="stylesheet" href="/css/site.css?v=01b3a2289092">
+    <link rel="stylesheet" href="/css/site.css?v=d5d88d582940">
     
     
         <link rel="shortcut icon" href="/images/logo_head.png">
@@ -63,7 +63,7 @@
     KEEP.language_code_block = {"copy":"复制代码","copied":"已复制","fold":"折叠代码块","folded":"已折叠"}
     KEEP.language_copy_copyright = {"copy":"复制版权信息","copied":"已复制","title":"原文标题","author":"原文作者","link":"原文链接"}
   </script>
-<meta name="generator" content="Hexo 7.3.0"><link rel="stylesheet" href="/css/language.css?v=d47913ffb482"><link rel="stylesheet" href="/css/theme.css?v=86a249194de7"><script defer data-site-language data-catalog="/i18n/en-f6b72bcc1b09.json" src="/js/site-language.js?v=cd98bb75c771"></script></head>
+<meta name="generator" content="Hexo 7.3.0"><link rel="stylesheet" href="/css/language.css?v=d47913ffb482"><link rel="stylesheet" href="/css/theme.css?v=86a249194de7"><script defer data-site-language data-catalog="/i18n/en-dec4a36602bf.json" src="/js/site-language.js?v=cd98bb75c771"></script></head>
 
 
 <body>
@@ -137,24 +137,26 @@
                         </li>
                     
                     
-                        <li class="menu-item search search-popup-trigger relief-button">
-                            <i class="menu-text-color fas search fa-search"></i>
+                        <li class="menu-item search">
+                            <button type="button" class="search-popup-trigger relief-button" aria-label="搜索" aria-haspopup="dialog">
+                                <i class="menu-text-color fas search fa-search" aria-hidden="true"></i>
+                            </button>
                         </li>
                     
                 </ul>
             </nav>
             <div class="mobile border-box flex-start">
                 
-                    <div class="icon-item search search-popup-trigger relief-button"><i class="fas fa-search"></i></div>
+                    <button type="button" class="icon-item search search-popup-trigger relief-button" aria-label="搜索" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i></button>
                 
-                <div class="icon-item menu-bar relief-button">
-                    <div class="menu-bar-middle"></div>
-                </div>
+                <button type="button" class="icon-item menu-bar relief-button" aria-label="菜单" aria-expanded="false" aria-controls="header-drawer">
+                    <span class="menu-bar-middle"></span>
+                </button>
             </div>
         </div>
     </div>
 
-    <div class="header-drawer">
+    <div class="header-drawer" id="header-drawer" inert>
         <ul class="drawer-menu-list border-box">
             
                 
@@ -225,9 +227,9 @@
 
             <div class="post-content-bottom border-box">
                 
-                    <div class="post-title">
+                    <h1 class="post-title">
                         《人类简史》当下关于世界的一些思考
-                    </div>
+                    </h1>
                 
 
                 
@@ -512,24 +514,24 @@
     <!-- local search -->
     
         <div class="search-pop-overlay">
-    <div class="popup search-popup">
+    <div class="popup search-popup" role="dialog" aria-modal="true" aria-label="搜索">
         <div class="search-header">
-          <span class="search-input-field-pre">
+          <button type="button" class="search-input-field-pre" aria-label="清空">
             <i class="fas fa-keyboard"></i>
-          </span>
+          </button>
             <div class="search-input-container">
                 <input autocomplete="off"
                        autocorrect="off"
                        autocapitalize="off"
                        placeholder="搜索..."
                        spellcheck="false"
-                       type="search"
+                       type="search" aria-label="搜索"
                        class="search-input"
                 >
             </div>
-            <span class="close-popup-btn">
+            <button type="button" class="close-popup-btn" aria-label="关闭">
                 <i class="fas fa-times"></i>
-            </span>
+            </button>
         </div>
         <div id="search-result">
             <div id="no-result">
